@@ -1,0 +1,8 @@
+{
+  "android": {
+    "package": "com.rafaelmed.galaxiesplugin"
+  },
+  "ios": {
+    "bundleIdentifier": "com.rafaelmed.galaxiesplugin"
+  }
+}

@@ -1,14 +1,19 @@
-import { getDeviceInfo } from "@/modules/galaxies";
 import * as ImagePicker from "expo-image-picker";
-import { useEffect, useState } from "react";
-import { Alert, Button, Image, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, Button, Image, Text, View } from "react-native";
 import { useMMKVString } from "react-native-mmkv";
+import {
+  addDataListener,
+  GalaxiesView,
+  getDeviceInfo,
+  loadDummyUser
+} from "../modules/galaxies";
 
 export default function ImagePickerExample() {
   const [image, setImage] = useState<string | null>(null);
   const [username, setUsername] = useMMKVString("user.name");
-  const [deviceModel, setDeviceModel] = useState<string>("");
-  const [appVersion, setAppVersion] = useState<string>("");
+  const [deviceModel, setDeviceModel] = useState<string | null>(null);
+  const [appVersion, setAppVersion] = useState<string | null>(null);
 
   useEffect(() => {
     const info = getDeviceInfo();
@@ -16,58 +21,53 @@ export default function ImagePickerExample() {
     setAppVersion(info.appVersion);
   }, []);
 
+  useEffect(() => {
+    const subscription = addDataListener((value: { data: any }) => {
+      console.log("Data received", value);
+      Alert.alert("User loaded", `User: ${value.data.name}`);
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
   const pickImage = async () => {
-    // No permissions request is necessary for launching the image library.
-    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
-    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
-    // so the app users aren't surprised by a system dialog after picking a video.
-    // See "Invoke permissions for videos" sub section for more details.
-    const permissionResult =
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permissionResult.granted) {
-      Alert.alert(
-        "Permission required",
-        "Permission to access the media library is required.",
-      );
-      return;
-    }
-
+    // No permissions request is necessary for launching the image library
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
     });
 
-    console.log(result);
-
-    if (!result.canceled) {
+    if (!result.canceled && result.assets.length > 0) {
       setImage(result.assets[0].uri);
     }
   };
 
   return (
-    <View style={styles.container}>
+    <View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
       <Button title="Pick an image from camera roll" onPress={pickImage} />
-      {image && <Image source={{ uri: image }} style={styles.image} />}
-      <Text>Username from MMKV: {username}</Text>
-      <Button title="Set username" onPress={() => setUsername("Rafael")} />
-
-      <Text>Device Model: {deviceModel}</Text>
-      <Text>App Version: {appVersion}</Text>
+      {image && (
+        <Image source={{ uri: image }} style={{ width: 200, height: 200 }} />
+      )}
+      <Text>Username: {username}</Text>
+      <Button
+        title="Set username"
+        onPress={() => setUsername("Galaxies course")}
+      />
+      <Text>Device model: {deviceModel}</Text>
+      <Text>App version: {appVersion}</Text>
+      <Button title="Load dummy user" onPress={loadDummyUser} />
+      <GalaxiesView
+        greeting="With love from Galaxies 🚀"
+        style={{
+          width: 200,
+          height: 200,
+        }}
+      />
+      {/* <Text>API key: {getApiKey()}</Text> */}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  image: {
-    width: 200,
-    height: 200,
-  },
-});

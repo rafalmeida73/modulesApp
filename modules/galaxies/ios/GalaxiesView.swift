@@ -4,35 +4,31 @@ import WebKit
 // This view will be used as a native component. Make sure to inherit from `ExpoView`
 // to apply the proper styling (e.g. border radius and shadows).
 class GalaxiesView: ExpoView {
-  let webView = WKWebView()
-  let onLoad = EventDispatcher()
-  var delegate: WebViewDelegate?
+    let boxView = UIView()
+    let label = UILabel()
+    let webView = WKWebView()
+  
+    required init(appContext: AppContext? = nil) {
+        super.init(appContext: appContext)
+        clipsToBounds = true
+        boxView.backgroundColor = .red
+        boxView.layer.cornerRadius = 10
+        boxView.layer.masksToBounds = true
+        
+        // Add Label to the view
+        label.frame = CGRect(x: 0, y: 0, width: 200, height: 200)
+        label.textColor = .white
+        label.textAlignment = .center
+        label.font = UIFont(name: "HelveticaNeue-Bold", size: 14.0)
 
-  required init(appContext: AppContext? = nil) {
-    super.init(appContext: appContext)
-    clipsToBounds = true
-    delegate = WebViewDelegate { url in
-      self.onLoad(["url": url])
+        boxView.addSubview(label)
+        boxView.addSubview(webView)
+        
+        addSubview(boxView)
     }
-    webView.navigationDelegate = delegate
-    addSubview(webView)
-  }
-
-  override func layoutSubviews() {
-    webView.frame = bounds
-  }
-}
-
-class WebViewDelegate: NSObject, WKNavigationDelegate {
-  let onUrlChange: (String) -> Void
-
-  init(onUrlChange: @escaping (String) -> Void) {
-    self.onUrlChange = onUrlChange
-  }
-
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation) {
-    if let url = webView.url {
-      onUrlChange(url.absoluteString)
+    
+    override func layoutSubviews() {
+      boxView.frame = bounds
+      webView.frame = bounds
     }
-  }
 }
